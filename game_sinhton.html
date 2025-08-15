@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Sinh Tồn 2D - Xem Phim HHTQ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .game-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .game-subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        #gameArea {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            display: block;
+            margin: 0 auto 20px;
+            border: 3px solid #667eea;
+        }
+
+        .game-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            color: #333;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card.health {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .stat-card.score {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .stat-card.level {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .control-btn:hover {
+            background: linear-gradient(135deg, #45a049, #388e3c);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+        }
+
+        .control-btn.restart {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+        }
+
+        .control-btn.restart:hover {
+            background: linear-gradient(135deg, #f57c00, #ef6c00);
+            box-shadow: 0 8px 25px rgba(255, 152, 0, 0.3);
+        }
+
+        .instructions {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .instructions ul {
+            color: #555;
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .instructions li::before {
+            content: '🎮';
+            position: absolute;
+            left: 0;
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .game-over h2 {
+            margin-bottom: 15px;
+            color: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .game-header,
+            .game-container {
+                padding: 20px;
+            }
+
+            .game-title {
+                font-size: 24px;
+            }
+
+            #gameArea {
+                width: 100%;
+                max-width: 480px;
+                height: auto;
+            }
+
+            .game-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .control-btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-header">
+        <h1 class="game-title">🎮 Sinh Tồn 2D</h1>
+        <p class="game-subtitle">Điều khiển nhân vật, thu thập vàng và tránh chướng ngại vật!</p>
+        <a href="games.php" class="back-btn">🏠 ← Quay lại trò chơi</a>
+    </div>
+
+    <div class="game-container">
+        <canvas id="gameArea" width="800" height="500"></canvas>
+
+        <div class="game-stats">
+            <div class="stat-card health">
+                <div>❤️ Máu</div>
+                <div id="health">3</div>
+            </div>
+            <div class="stat-card score">
+                <div>💰 Điểm</div>
+                <div id="score">0</div>
+            </div>
+            <div class="stat-card level">
+                <div>⭐ Cấp độ</div>
+                <div id="level">1</div>
+            </div>
+        </div>
+
+        <div class="game-controls">
+            <button class="control-btn" onclick="startGame()">🎮 Bắt đầu</button>
+            <button class="control-btn restart" onclick="restartGame()">🔄 Chơi lại</button>
+            <button class="control-btn" onclick="pauseGame()">⏸️ Tạm dừng</button>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Hướng dẫn chơi:</h3>
+            <ul>
+                <li>Sử dụng phím mũi tên hoặc WASD để di chuyển</li>
+                <li>Thu thập vàng (💰) để tăng điểm</li>
+                <li>Tránh chướng ngại vật đỏ (💀) và bẫy (🕳️)</li>
+                <li>Mỗi 100 điểm sẽ tăng 1 cấp độ</li>
+                <li>Cấp độ càng cao, tốc độ càng nhanh!</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="game-over" id="gameOverScreen">
+        <h2>💀 Game Over!</h2>
+        <p>Điểm số: <span id="finalScore">0</span></p>
+        <p>Cấp độ đạt được: <span id="finalLevel">1</span></p>
+        <button class="control-btn restart" onclick="restartGame()">🔄 Chơi lại</button>
+    </div>
+    <script>
+    // Game variables
+    const canvas = document.getElementById('gameArea');
+    const ctx = canvas.getContext('2d');
+    let player, items, obstacles, traps, score, health, level, gameOver, gameRunning, gameInterval;
+    let spawnRate = 0.02;
+    let obstacleSpeed = 3;
+    let isPaused = false;
+
+    function resetGame() {
+        player = {
+            x: 50,
+            y: canvas.height / 2,
+            w: 30,
+            h: 30,
+            color: '#4caf50',
+            speed: 5,
+            trail: []
+        };
+        items = [];
+        obstacles = [];
+        traps = [];
+        score = 0;
+        health = 3;
+        level = 1;
+        gameOver = false;
+        gameRunning = false;
+        isPaused = false;
+        spawnRate = 0.02;
+        obstacleSpeed = 3;
+
+        updateUI();
+
+        // Clear canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawBackground();
+        drawPlayer();
+
+        document.getElementById('gameOverScreen').style.display = 'none';
+    }
+
+    function startGame() {
+        if (!gameRunning && !gameOver) {
+            gameRunning = true;
+            if (gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(gameLoop, 1000/60);
+        }
+    }
+
+    function pauseGame() {
+        isPaused = !isPaused;
+        if (isPaused) {
+            clearInterval(gameInterval);
+        } else if (gameRunning && !gameOver) {
+            gameInterval = setInterval(gameLoop, 1000/60);
+        }
+    }
+
+    function restartGame() {
+        if (gameInterval) clearInterval(gameInterval);
+        resetGame();
+    }
+
+    function updateUI() {
+        document.getElementById('score').textContent = score;
+        document.getElementById('health').textContent = health;
+        document.getElementById('level').textContent = level;
+    }
+
+    function spawnItem() {
+        const types = ['gold', 'gem', 'heart'];
+        const type = types[Math.floor(Math.random() * types.length)];
+
+        items.push({
+            x: canvas.width,
+            y: Math.random() * (canvas.height - 40) + 20,
+            w: 20,
+            h: 20,
+            type: type,
+            color: type === 'gold' ? '#ffd700' : type === 'gem' ? '#9c27b0' : '#e74c3c',
+            value: type === 'gold' ? 10 : type === 'gem' ? 25 : 0
+        });
+    }
+
+    function spawnObstacle() {
+        const types = ['spike', 'skull'];
+        const type = types[Math.floor(Math.random() * types.length)];
+
+        obstacles.push({
+            x: canvas.width,
+            y: Math.random() * (canvas.height - 50) + 25,
+            w: 25,
+            h: 25,
+            type: type,
+            color: '#e53935',
+            damage: type === 'skull' ? 3 : 1
+        });
+    }
+
+    function spawnTrap() {
+        traps.push({
+            x: canvas.width,
+            y: Math.random() * (canvas.height - 30) + 15,
+            w: 30,
+            h: 15,
+            color: '#8d6e63'
+        });
+    }
+
+    let keys = {};
+    document.addEventListener('keydown', e => {
+        keys[e.key] = true;
+        e.preventDefault();
+    });
+    document.addEventListener('keyup', e => {
+        keys[e.key] = false;
+        e.preventDefault();
+    });
+
+    function drawBackground() {
+        // Gradient background
+        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, '#2c3e50');
+        gradient.addColorStop(1, '#34495e');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Grid pattern
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < canvas.width; i += 40) {
+            ctx.beginPath();
+            ctx.moveTo(i, 0);
+            ctx.lineTo(i, canvas.height);
+            ctx.stroke();
+        }
+        for (let i = 0; i < canvas.height; i += 40) {
+            ctx.beginPath();
+            ctx.moveTo(0, i);
+            ctx.lineTo(canvas.width, i);
+            ctx.stroke();
+        }
+    }
+
+    function drawPlayer() {
+        // Player trail
+        player.trail.forEach((pos, index) => {
+            const alpha = (index + 1) / player.trail.length * 0.3;
+            ctx.fillStyle = `rgba(76, 175, 80, ${alpha})`;
+            ctx.fillRect(pos.x, pos.y, player.w, player.h);
+        });
+
+        // Player
+        ctx.fillStyle = player.color;
+        ctx.fillRect(player.x, player.y, player.w, player.h);
+
+        // Player emoji
+        ctx.font = '20px Arial';
+        ctx.fillText('🤖', player.x + 5, player.y + 20);
+    }
+
+    function drawItems() {
+        items.forEach(item => {
+            ctx.fillStyle = item.color;
+            ctx.fillRect(item.x, item.y, item.w, item.h);
+
+            // Item emoji
+            ctx.font = '16px Arial';
+            const emoji = item.type === 'gold' ? '💰' : item.type === 'gem' ? '💎' : '❤️';
+            ctx.fillText(emoji, item.x + 2, item.y + 15);
+        });
+    }
+
+    function drawObstacles() {
+        obstacles.forEach(obs => {
+            ctx.fillStyle = obs.color;
+            ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+
+            // Obstacle emoji
+            ctx.font = '20px Arial';
+            const emoji = obs.type === 'skull' ? '💀' : '🔺';
+            ctx.fillText(emoji, obs.x + 2, obs.y + 18);
+        });
+    }
+
+    function drawTraps() {
+        traps.forEach(trap => {
+            ctx.fillStyle = trap.color;
+            ctx.fillRect(trap.x, trap.y, trap.w, trap.h);
+
+            // Trap emoji
+            ctx.font = '12px Arial';
+            ctx.fillText('🕳️', trap.x + 8, trap.y + 12);
+        });
+    }
+
+    function gameLoop() {
+        if (gameOver || isPaused || !gameRunning) return;
+
+        // Update level based on score
+        const newLevel = Math.floor(score / 100) + 1;
+        if (newLevel > level) {
+            level = newLevel;
+            spawnRate += 0.005;
+            obstacleSpeed += 0.5;
+            player.speed += 0.2;
+        }
+
+        // Player movement with bounds checking
+        const speed = player.speed;
+        if (keys['ArrowUp'] || keys['w'] || keys['W']) {
+            player.y = Math.max(0, player.y - speed);
+        }
+        if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+            player.y = Math.min(canvas.height - player.h, player.y + speed);
+        }
+        if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+            player.x = Math.max(0, player.x - speed);
+        }
+        if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+            player.x = Math.min(canvas.width - player.w, player.x + speed);
+        }
+
+        // Update player trail
+        player.trail.push({x: player.x, y: player.y});
+        if (player.trail.length > 5) {
+            player.trail.shift();
+        }
+
+        // Spawn entities
+        if (Math.random() < spawnRate) spawnItem();
+        if (Math.random() < spawnRate * 0.7) spawnObstacle();
+        if (Math.random() < spawnRate * 0.3) spawnTrap();
+
+        // Move entities
+        items.forEach((item, i) => {
+            item.x -= 3;
+            if (item.x < -item.w) items.splice(i, 1);
+        });
+
+        obstacles.forEach((obs, i) => {
+            obs.x -= obstacleSpeed;
+            if (obs.x < -obs.w) obstacles.splice(i, 1);
+        });
+
+        traps.forEach((trap, i) => {
+            trap.x -= 2;
+            if (trap.x < -trap.w) traps.splice(i, 1);
+        });
+
+        // Collision detection
+        items.forEach((item, i) => {
+            if (player.x < item.x + item.w && player.x + player.w > item.x &&
+                player.y < item.y + item.h && player.y + player.h > item.y) {
+                items.splice(i, 1);
+                if (item.type === 'heart' && health < 3) {
+                    health++;
+                } else {
+                    score += item.value;
+                }
+            }
+        });
+
+        obstacles.forEach((obs, i) => {
+            if (player.x < obs.x + obs.w && player.x + player.w > obs.x &&
+                player.y < obs.y + obs.h && player.y + player.h > obs.y) {
+                obstacles.splice(i, 1);
+                health -= obs.damage;
+
+                // Screen shake effect
+                canvas.style.transform = 'translate(2px, 2px)';
+                setTimeout(() => canvas.style.transform = 'translate(0, 0)', 100);
+
+                if (health <= 0) {
+                    gameOver = true;
+                    gameRunning = false;
+                    clearInterval(gameInterval);
+                    showGameOver();
+                }
+            }
+        });
+
+        traps.forEach((trap, i) => {
+            if (player.x < trap.x + trap.w && player.x + player.w > trap.x &&
+                player.y < trap.y + trap.h && player.y + player.h > trap.y) {
+                traps.splice(i, 1);
+                health--;
+                if (health <= 0) {
+                    gameOver = true;
+                    gameRunning = false;
+                    clearInterval(gameInterval);
+                    showGameOver();
+                }
+            }
+        });
+
+        // Update UI
+        updateUI();
+
+        // Draw everything
+        drawBackground();
+        drawItems();
+        drawObstacles();
+        drawTraps();
+        drawPlayer();
+
+        // Draw pause indicator
+        if (isPaused) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'white';
+            ctx.font = '48px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('⏸️ PAUSED', canvas.width/2, canvas.height/2);
+            ctx.textAlign = 'left';
+        }
+    }
+
+    function showGameOver() {
+        document.getElementById('finalScore').textContent = score;
+        document.getElementById('finalLevel').textContent = level;
+        document.getElementById('gameOverScreen').style.display = 'block';
+    }
+
+    // Initialize game
+    resetGame();
+    </script>
+</body>
+</html>
